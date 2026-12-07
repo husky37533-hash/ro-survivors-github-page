@@ -23,7 +23,8 @@ def main():
                  "standalone-tower.js", "standalone-tower-runtime.js",
                  "standalone-town.js", "standalone-town-network.js", "standalone-town-protocol.js", "standalone-town-camera.js", "standalone-town-chat.js", "standalone-town-whisper.js", "standalone-town-motion.js",
                  "standalone-town.css", "standalone-town-config.json", "vendor/supabase-client.js",
-                 "standalone-town-rooms.js", "standalone-town-rooms-client.js", "standalone-town-rooms.css"):
+                 "standalone-town-rooms.js", "standalone-town-rooms-client.js", "standalone-town-rooms.css",
+                 "gm-panel.js"):
         if name not in paths:
             paths.append(name)
     entries = []
