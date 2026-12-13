@@ -1,8 +1,11 @@
 // generado por game/pwa-plugin.ts: no editar a mano
-const SHELL = 'ro-shell-48bb6aa24b5b';
-const ASSETS = 'ro-assets-0fc5a76e4765';
+// SHELL, ASSETS, RELEASE y PRECACHE se rellenan al servir o publicar el juego (scripts/precache.py): no guardes aquí sus valores
+const SHELL = 'ro-shell-__SHELL__';
+const ASSETS = 'ro-assets-__ASSETS__';
 const FONTS = 'ro-fonts';
-const PRECACHE = JSON.parse(atob('W1siaW5kZXguaHRtbCIsNDkwNDhdLFsiYXBwLW1hbmlmZXN0Lmpzb24iLDY2NV0sWyJidWlsZC9CaXRtYXBGb250LUIyTUlxNTZOLmpzIiwxMzM2NF0sWyJidWlsZC9DYW52YXNQb29sLWJMcURXYlVxLmpzIiw3ODYyXSxbImJ1aWxkL0NhbnZhc1JlbmRlcmVyLUNWdEhtaTZZLmpzIiwxODgyN10sWyJidWlsZC9GaWx0ZXItQ2RnSFlVMHouanMiLDExMzFdLFsiYnVpbGQvUmVuZGVyVGFyZ2V0U3lzdGVtLURGdmhwNWR0LmpzIiw1NDIyNF0sWyJidWlsZC9UZXh0U3R5bGUtQ0s5TUs3dk8uanMiLDIyMTUyXSxbImJ1aWxkL1dlYkdMUmVuZGVyZXItRGphWlZQak0uanMiLDc0MTg5XSxbImJ1aWxkL1dlYkdQVVJlbmRlcmVyLURrd3drVl9TLmpzIiw1Njc3Nl0sWyJidWlsZC9icm93c2VyQWxsLTFRUXNpQXpHLmpzIiw0NDQ1NV0sWyJidWlsZC9nZXRQbzJUZXh0dXJlRnJvbVNvdXJjZS1CaUh3MDViay5qcyIsNzAwXSxbImJ1aWxkL2dldFRleGVsUmFuZ2VSZWN0cy1ENjRGZlRlVC5qcyIsMTA1NjJdLFsiYnVpbGQvbWFpbi1CNWZQWkgxTS5qcyIsMTgzNjQwMV0sWyJidWlsZC9tYWluLWhPY082cHp1LmNzcyIsMjUzNTgxXSxbImJ1aWxkL3NvdWxfbGlua2VyLUpJN19aekZ3LmpzIiwzMjcyNzQ2XSxbImJ1aWxkL3RhbGVudHMtQzNxZ2VhMDMuanMiLDk2MTZdLFsiYnVpbGQvd2Vid29ya2VyQWxsLUNLT1BOTm5WLmpzIiwxNTUwMl0sWyJhcHAtaWNvbnMvYXBwLXJvLTE5Mi5wbmciLDMwOTk0XSxbImFwcC1pY29ucy9hcHAtcm8tNTEyLnBuZyIsMTM3NjU0XSxbImFwcC1pY29ucy9hcHAtcm8tYXBwbGUtMTgwLnBuZyIsMjQ1OTFdLFsiYXBwLWljb25zL2FwcC1yby1tYXNrYWJsZS01MTIucG5nIiwxMDgwNzddLFsiYXBwLWljb25zL2Zhdmljb24tcm8tNjQucG5nIiw1MDA5XSxbInNhdmUtdHJhbnNmZXIuanMiLDE2MTc3XSxbInN0YW5kYWxvbmUtamV3ZWxlci5qcyIsNTg2NF0sWyJzdGFuZGFsb25lLWNvbnRlbnQuanMiLDEzNzAyXSxbInN0YW5kYWxvbmUtY29udGVudC5jc3MiLDEzOThdLFsic3RhbmRhbG9uZS10b3dlci5qcyIsMTIyOTddLFsic3RhbmRhbG9uZS10b3dlci1ydW50aW1lLmpzIiw0MTQxXSxbInN0YW5kYWxvbmUtdG93bi5qcyIsMTM1ODJdLFsic3RhbmRhbG9uZS10b3duLW5ldHdvcmsuanMiLDEyMzU3XSxbInN0YW5kYWxvbmUtdG93bi1wcm90b2NvbC5qcyIsODcwN10sWyJzdGFuZGFsb25lLXRvd24uY3NzIiw1MzM0XSxbInN0YW5kYWxvbmUtdG93bi1jb25maWcuanNvbiIsMjI0XSxbInZlbmRvci9zdXBhYmFzZS1jbGllbnQuanMiLDIyNzYyMl0sWyJzdGFuZGFsb25lLXRvd24tY2FtZXJhLmpzIiw2MTg4XSxbInN0YW5kYWxvbmUtdG93bi1jaGF0LmpzIiw3NDU1XSxbInN0YW5kYWxvbmUtdG93bi13aGlzcGVyLmpzIiw2Nzc4XSxbInN0YW5kYWxvbmUtdG93bi1tb3Rpb24uanMiLDM0ODRdLFsic3RhbmRhbG9uZS10b3duLXJvb21zLmpzIiwxNjkwNV0sWyJzdGFuZGFsb25lLXRvd24tcm9vbXMtY2xpZW50LmpzIiw3NTc1XSxbInN0YW5kYWxvbmUtdG93bi1yb29tcy5jc3MiLDU4OTldLFsiZ20tcGFuZWwuanMiLDcxNzddXQ=='));
+// versión de release.json: la página solo avisa al jugador cuando cambia
+const RELEASE = '__RELEASE__';
+const PRECACHE = JSON.parse(atob('__PRECACHE__'));
 const SCOPE = new URL(self.registration.scope);
 const INDEX = new URL('index.html', SCOPE).href;
 
@@ -82,6 +85,7 @@ async function warm(gen, urls) {
 self.addEventListener('message', (e) => {
   const d = e.data;
   if (d === 'skip-waiting') self.skipWaiting();
+  else if (d && d.t === 'release?') e.ports[0]?.postMessage({ t: 'release', release: RELEASE });
   else if (d && (d.t === 'warm' || d.t === 'warm-stop')) {
     warmGen++;
     warmAbort?.abort();

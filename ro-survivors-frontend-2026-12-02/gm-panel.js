@@ -8,6 +8,8 @@
   const UNLOCK = "ro-survivors.gm-unlocked";
   const MAX_BASE = 99;
   const MAX_JOB = 50;
+  const MAX_JOB_ADVANCED = 100;
+  const jobCap = (c) => (c && c.advancedJob ? MAX_JOB_ADVANCED : MAX_JOB);
   const MAX_KAFRA = 9999999;
 
   let root = null;
@@ -90,7 +92,7 @@
       `<label>角色<select id="gm-char">${options}</select></label>
        <div class="row">
          <label>Base Lv（1–${MAX_BASE}）<input type="number" id="gm-base" min="1" max="${MAX_BASE}"></label>
-         <label>Job Lv（1–${MAX_JOB}）<input type="number" id="gm-job" min="1" max="${MAX_JOB}"></label>
+         <label id="gm-job-label">Job Lv（1–${MAX_JOB}）<input type="number" id="gm-job" min="1" max="${MAX_JOB}"></label>
        </div>
        <label>卡普拉點數（0–${MAX_KAFRA.toLocaleString()}）<input type="number" id="gm-kafra" min="0" max="${MAX_KAFRA}" value="${account.kafra ?? 0}"></label>
        <p class="note">儲存後會重新載入遊戲。請在角色選擇畫面使用，不要在關卡中使用。</p>
@@ -99,7 +101,14 @@
     const sel = root.querySelector("#gm-char");
     const base = root.querySelector("#gm-base");
     const job = root.querySelector("#gm-job");
-    const fill = () => { const c = chars[sel.value]; base.value = c.level; job.value = c.jobLevel; };
+    const fill = () => {
+      const c = chars[sel.value];
+      const cap = jobCap(c);
+      base.value = c.level;
+      job.value = c.jobLevel;
+      job.max = cap;
+      root.querySelector("#gm-job-label").firstChild.textContent = `Job Lv（1–${cap}）`;
+    };
     sel.addEventListener("change", fill);
     fill();
     root.querySelector("#gm-save").addEventListener("click", () => {
@@ -107,7 +116,7 @@
       const target = latest.find((c) => c.id === chars[sel.value].id);
       if (!target) { root.querySelector("#gm-msg").textContent = "找不到這個角色，請重新開啟面板。"; return; }
       const newBase = clamp(base.value, 1, MAX_BASE);
-      const newJob = clamp(job.value, 1, MAX_JOB);
+      const newJob = clamp(job.value, 1, jobCap(target));
       if (newBase !== target.level) { target.level = newBase; target.exp = 0; }
       if (newJob !== target.jobLevel) { target.jobLevel = newJob; target.jobExp = 0; }
       const acc = read(ACCOUNT, {});

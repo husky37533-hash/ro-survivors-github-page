@@ -18,12 +18,33 @@ runs:
     - name: Install Chromium and its system dependencies
       shell: bash
       run: npx playwright install --with-deps chromium
+    - name: Verify title-screen release preview
+      shell: bash
+      run: npm run test:splash
     - name: Verify every talent tree and binary path combination
       shell: bash
       run: npm run test:talents
     - name: Run standalone browser tests
       shell: bash
       run: npm run test:browser
+    - name: Verify standalone Kafra presets
+      shell: bash
+      run: npm run test:presets
+    - name: Run Glast Heim story browser tests
+      shell: bash
+      run: node tests/glast-heim-story-browser.mjs
+    - name: Run battle control browser tests
+      shell: bash
+      run: npm run test:battle-controls
+    - name: Run three-player party browser tests
+      shell: bash
+      run: node tests/standalone-party-browser.mjs --direct-invites
+    - name: Run south-gate expedition captain browser tests
+      shell: bash
+      run: npm run test:captain
+    - name: Run south-gate service NPC browser tests
+      shell: bash
+      run: npm run test:town-services
     - name: Run tower browser tests
       shell: bash
       run: npm run test:tower

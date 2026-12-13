@@ -91,7 +91,7 @@ async function participant(name, mobile = false, gender = "m", skew = 0, jitter 
       await page.locator("#cc-ok").click();
       await page.locator("#charselect:not(.hidden)").waitFor();
     }
-    assert.equal(await page.locator("#btn-play").textContent(),"進入南門聊天室");
+    assert.equal(await page.locator("#btn-play").textContent(),"進入南門組隊聊天");
     assert.equal(await page.locator("#btn-town").isVisible(),false,"avoid duplicate town actions in town destination mode");
     await page.locator("#btn-play").click();
   } else {
@@ -180,7 +180,7 @@ try {
   });
   await panelPage.locator('#town-character').press('Enter');
   await panelPage.locator('#charpanel:not(.hidden)').waitFor();
-  assert.equal(await panelPage.locator('#cp-back').textContent(),'返回南門聊天室');
+  assert.equal(await panelPage.locator('#cp-back').textContent(),'返回南門組隊聊天');
   const paused = await panelPage.evaluate(() => {
     const l=window.__townHarness.lobby();return {x:l.player.x,y:l.player.y,path:l.movePath};
   });
@@ -228,10 +228,16 @@ try {
     await panelPage.waitForTimeout(300);
     const geometry=await panelPage.evaluate(()=>{
       const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,right:r.right,y:r.y,bottom:r.bottom};};
-      return {heading:box('.town-heading'),actions:box('.town-actions'),map:box('.town-minimap')};
+      return {heading:box('.town-heading'),actions:box('.town-actions'),character:box('#town-character'),exit:box('#town-exit'),map:box('.town-minimap'),inHeading:!!document.querySelector('.town-heading .town-actions')};
     });
-    assert.ok(geometry.actions.x>=geometry.heading.right+4,'town character actions do not cover the place heading');
-    assert.ok(geometry.actions.right<=width && geometry.actions.bottom<=geometry.map.y,'town actions fit above the minimap');
+    if(geometry.inHeading){
+      // Phones: the actions join the heading's own row and 離開 sits in its title bar.
+      for(const control of [geometry.character,geometry.exit])assert.ok(control.x>=geometry.heading.x&&control.right<=geometry.heading.right&&control.y>=geometry.heading.y&&control.bottom<=geometry.heading.bottom,'phone town actions sit inside the place heading');
+      assert.ok(geometry.heading.right+4<=geometry.map.x,'the place heading clears the minimap');
+    }else{
+      assert.ok(geometry.actions.x>=geometry.heading.right+4||geometry.actions.y>=geometry.heading.bottom+4,'town character actions do not cover the place heading');
+      assert.ok(geometry.actions.right<=width&&(geometry.actions.bottom<=geometry.map.y||geometry.actions.right+4<=geometry.map.x),'town actions clear the minimap');
+    }
     await panelPage.screenshot({path:fileURLToPath(new URL(`character-entry-${label}.png`,results)),animations:'disabled'});
   }
   await panelPage.setViewportSize({width:1280,height:900});
@@ -407,6 +413,7 @@ try {
   assert.equal(await eve.page.locator("#chat-log .whisper").count(),0,"/r pins the sender session rather than a duplicate name");
   await eve.page.locator("#chat-tabs .general").click();
   await alice.page.locator(`.town-player-name[data-peer-id="${bobId}"]`).click();
+  await alice.page.locator('[data-town-party="whisper"]').click();
   assert.equal(await alice.page.locator("#chat-input").inputValue(), '/w "南門測試乙" ');
   await alice.page.waitForTimeout(1000);
   await alice.page.locator("#chat-input").pressSequentially("地圖點名密語");
@@ -415,9 +422,36 @@ try {
   await alice.page.locator("#chat-input").fill("");
   report.privateWhispers = true;
   report.replyTargetsExactPeer = true;
-  report.nameClicksStartWhisper = true;
+  report.playerMenuStartsWhisper = true;
   report.encryptedAgainstInboxEavesdropper = true;
+  // 查看裝備 opens the original inspect panel with the other player's own save.
+  // 乙 spent a talent point in the character panel step above.
+  const { equipped: bobGear, talents: bobTalents } = await bob.page.evaluate(() => { const c = window.__townHarness.character(); return { equipped: c.equipped, talents: c.talents }; });
   await alice.page.locator(`.town-player-name[data-peer-id="${bobId}"]`).click();
+  await alice.page.locator('[data-town-party="inspect"]').click();
+  await alice.page.locator("#inspect:not(.hidden)").waitFor({timeout:15000});
+  assert.match(await alice.page.locator("#ins-title").textContent(), /^南門測試乙 · /);
+  assert.equal(await alice.page.locator('#ins-equip .equip-slot:not([data-uid=""])').count(), Object.values(bobGear).filter(Boolean).length);
+  await alice.page.locator('#inspect .tab-btn[data-tab="stats"]').click();
+  await alice.page.locator('#inspect .tab-btn[data-tab="job"]').click();
+  // The game's talent ids contain dots; the job tab must show the points spent.
+  const spent = await alice.page.locator("#ins-trees .tree-tab b").evaluateAll(nodes => nodes.reduce((sum, node) => sum + (parseInt(node.textContent, 10) || 0), 0));
+  assert.ok(spent > 0 && spent === Object.values(bobTalents).reduce((sum, rank) => sum + rank, 0), `the other player's talent points appear in the job tab (${spent})`);
+  await alice.page.screenshot({path:fileURLToPath(new URL("inspect-job-desktop.png",results)),animations:"disabled"});
+  await alice.page.locator('#inspect .tab-btn[data-tab="equip"]').click();
+  await alice.page.screenshot({path:fileURLToPath(new URL("inspect-desktop.png",results)),animations:"disabled"});
+  await alice.page.keyboard.press("Escape");
+  await alice.page.locator("#inspect").waitFor({state:"hidden"});
+  // Reopening at once uses the kept profile instead of meeting the answer limit.
+  await alice.page.locator(`.town-player-name[data-peer-id="${bobId}"]`).click();
+  await alice.page.locator('[data-town-party="inspect"]').click();
+  await alice.page.locator("#inspect:not(.hidden)").waitFor({timeout:1000});
+  await alice.page.locator("#ins-close").click();
+  await alice.page.locator("#inspect").waitFor({state:"hidden"});
+  assert.equal(await alice.page.locator("#chat-log .system").filter({hasText:"沒有回應"}).count(), 0);
+  report.inspectOtherPlayersEquipment = true;
+  await alice.page.locator(`.town-player-name[data-peer-id="${bobId}"]`).click();
+  await alice.page.locator('[data-town-party="whisper"]').click();
   await alice.page.locator("#chat-tabs .general").click();
   await alice.page.locator("#chat-input").fill('/w ""');
   await alice.page.locator("#chat-input").press("Enter");
@@ -426,6 +460,7 @@ try {
   await alice.page.locator("#chat-log .system").getByText("請先點玩家名字選擇密語對象。",{exact:true}).waitFor();
   report.hiddenRecipientNeverUsed = true;
   await alice.page.locator(`.town-player-name[data-peer-id="${bobId}"]`).click();
+  await alice.page.locator('[data-town-party="whisper"]').click();
   await alice.page.waitForTimeout(1000);
   await alice.page.locator("#chat-emote").click();
   await alice.page.locator("#emote-panel .emote-cell").first().click();
@@ -522,7 +557,7 @@ try {
   await mobile.page.locator("#charselect:not(.hidden)").waitFor();
   await alice.page.locator('#south-gate-town[data-players="1"]').waitFor({ timeout: 15000 });
   report.leave = true;
-  assert.equal(await mobile.page.locator("#btn-play").textContent(),"進入南門聊天室");
+  assert.equal(await mobile.page.locator("#btn-play").textContent(),"進入南門組隊聊天");
   await mobile.page.locator("#pb-exit").click();
   await mobile.page.locator("#sp-play").click();
   await mobile.page.locator("#charselect:not(.hidden)").waitFor();
@@ -541,12 +576,12 @@ try {
   report.mobilePlazaShortcut=true;
   await alice.page.locator("#town-exit").click();
   await alice.page.locator("#charselect:not(.hidden)").waitFor();
-  assert.equal(await alice.page.locator("#btn-play").textContent(),"進入南門聊天室");
+  assert.equal(await alice.page.locator("#btn-play").textContent(),"進入南門組隊聊天");
   await alice.page.locator("#pb-exit").click();
   await alice.page.locator("#sp-play").click();
   await alice.page.locator("#charselect:not(.hidden)").waitFor();
   assert.equal(await alice.page.locator("#btn-town").isVisible(),true);
-  assert.notEqual(await alice.page.locator("#btn-play").textContent(),"進入南門聊天室");
+  assert.notEqual(await alice.page.locator("#btn-play").textContent(),"進入南門組隊聊天");
   report.splashTownShortcut=true;
   report.normalStartRestored=true;
   await alice.page.locator("#btn-play").click();
